@@ -31,6 +31,12 @@ if [ "$ST" = "completed success" ]; then
       echo "LISTO: Descargas/srb2_$SHORT.apk  (abrelo desde Archivos para instalarlo)"
   fi
 else
-  echo "El build ha FALLADO ($ST). Ultimas lineas del error (mandame una captura):"
-  gh run view "$ID" --log-failed 2>&1 | tail -40
+  echo "El build ha FALLADO ($ST). Resumen del error (mandame una captura o el archivo):"
+  mkdir -p ~/storage/downloads
+  gh run view "$ID" --log-failed 2>&1 | sed -E 's/^[^\t]*\t[^\t]*\t[0-9T:.Z-]+ ?//' | cut -c1-220 > ~/storage/downloads/srb2_error_$SHORT.txt
+  echo "(registro completo guardado en Descargas/srb2_error_$SHORT.txt)"
+  echo "----- lineas con errores:"
+  grep -n -i -E "error:|FAILED|What went wrong|undefined|fatal|No such file|Execution failed|not found|cannot" ~/storage/downloads/srb2_error_$SHORT.txt | head -25
+  echo "----- final del registro:"
+  tail -12 ~/storage/downloads/srb2_error_$SHORT.txt
 fi
