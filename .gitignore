@@ -1,0 +1,9 @@
+build/
+run/
+*.apk
+*.srb
+*.z64
+*.o
+android/.gradle/
+android/app/build/
+android/local.properties

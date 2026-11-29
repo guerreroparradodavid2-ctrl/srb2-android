@@ -1,0 +1,20 @@
+# Compila el motor de SRB2 + la capa de plataforma + el frontend de pruebas para PC.
+#   make -f Makefile.host                 (normal)
+#   make -f Makefile.host BUILD=build/san SAN="-fsanitize=address,undefined"   (con sanitizers)
+CC      ?= gcc
+BUILD   ?= build/host
+SAN     ?=
+CFLAGS  ?= -std=gnu89 -O1 -g -fno-strict-aliasing -fwrapv -fcommon -w
+CFLAGS  += -DLINUX -DNORMALUNIX -Iengine $(SAN)
+ENGINE  := $(filter-out engine/qmus2mid_sdl.c engine/r_draw16.c engine/r_draw8.c,$(wildcard engine/*.c))
+OBJS    := $(patsubst %.c,$(BUILD)/%.o,$(ENGINE)) $(BUILD)/platform/i_port.o $(BUILD)/tools/host_main.o
+
+$(BUILD)/srb2_host: $(OBJS)
+	$(CC) $(LDFLAGS) $(SAN) -o $@ $(OBJS) -lm
+
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -rf $(BUILD)
