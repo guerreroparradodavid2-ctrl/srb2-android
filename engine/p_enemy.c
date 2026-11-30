@@ -640,6 +640,7 @@ P_LookForShield
     sector = actor->subsector->sector;
 
     c = 0;
+    actor->lastlook &= PLAYERSMASK;     // lastlook=-1 (aun sin usar) leia playeringame[-1]
     stop = (actor->lastlook-1)&PLAYERSMASK;
 
     for ( ; ; actor->lastlook = (actor->lastlook+1)&PLAYERSMASK )

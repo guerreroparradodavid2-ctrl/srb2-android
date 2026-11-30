@@ -110,4 +110,25 @@ edit('p_setup.c', 'linebuffer = Z_Malloc (total*4, PU_LEVEL, 0);', 'linebuffer =
 # --- Android (bionic) no tiene <linux/ipx.h>: definicion minima de sockaddr_ipx ---
 edit('i_tcp.c', '    # ifdef __GLIBC__\n        #include <netipx/ipx.h>\n    #else\n        #include <linux/ipx.h>\n    #endif // glibc',
      '    # ifdef __GLIBC__\n        #include <netipx/ipx.h>\n    #elif defined(__ANDROID__)\n        /* bionic no trae IPX (el kernel moderno tampoco): definicion minima, la red IPX no se usa en Android */\n        struct sockaddr_ipx {\n            unsigned short sipx_family;\n            unsigned short sipx_port;\n            unsigned int   sipx_network;\n            unsigned char  sipx_node[6];\n            unsigned char  sipx_type;\n            unsigned char  sipx_zero;\n        };\n        #ifndef AF_IPX\n        #define AF_IPX 4\n        #endif\n        #ifndef PF_IPX\n        #define PF_IPX AF_IPX\n        #endif\n    #else\n        #include <linux/ipx.h>\n    #endif // glibc')
+# --- fotograma de sprite fuera de rango (S_PLAY_FALL2 usa el 32 y la skin tiene 32) ---
+edit('r_things.h', 'extern fixed_t          pspritescale;\n',
+     'extern fixed_t          pspritescale;\n\n// Limita un fotograma al numero de fotogramas que tiene el sprite (evita leer fuera del arreglo)\nint R_ClampSpriteFrame (spritedef_t* sprdef, int frame);\n')
+edit('r_things.c', '//\n// R_ProjectSprite\n',
+     '// El estado S_PLAY_FALL2 usa el fotograma 32 pero la skin de Sonic solo tiene 32 (0-31):\n// sin este limite se leia memoria ajena y el juego se caia al empezar a caer (p. ej. tras un muelle).\nint R_ClampSpriteFrame (spritedef_t* sprdef, int frame)\n{\n    frame &= FF_FRAMEMASK;\n    if (frame >= sprdef->numframes)\n        frame = sprdef->numframes - 1;\n    return frame < 0 ? 0 : frame;\n}\n\n//\n// R_ProjectSprite\n')
+edit('r_things.c', '    sprframe = &sprdef->spriteframes[ thing->frame & FF_FRAMEMASK];\n',
+     '    if (sprdef->numframes < 1)\n        return;\n    sprframe = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, thing->frame) ];\n')
+edit('r_things.c', '    sprframe = &sprdef->spriteframes[ psp->state->frame & FF_FRAMEMASK ];\n',
+     '    sprframe = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, psp->state->frame) ];\n')
+edit('f_finale.c', '    sprframe = &sprdef->spriteframes[ caststate->frame & FF_FRAMEMASK];\n',
+     '    sprframe = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, caststate->frame) ];\n')
+edit('m_menu.c', '    sprframe  = &sprdef->spriteframes[ multi_state->frame & FF_FRAMEMASK];\n',
+     '    sprframe  = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, multi_state->frame) ];\n')
+# --- una cosa del mapa sin tipo conocido leia mobjinfo[NUMMOBJTYPES] (fuera del arreglo): se ignora, como hacia Doom Legacy ---
+edit('p_mobj.c', "    if (i==NUMMOBJTYPES && (!i == 84 || !i == 44)) // Tails 08-05-2001\n",
+     "    if (i==NUMMOBJTYPES) // el parche de Tails (!i == 84) nunca se cumplia: se leia mobjinfo[NUMMOBJTYPES], fuera del arreglo\n")
+# --- indices fuera de tabla (benignos en 1999, pero indefinidos): seno con angulo sin signo y lastlook=-1 ---
+edit('r_main.c', '    sinea = finesine[anglea>>ANGLETOFINESHIFT];\n    sineb = finesine[angleb>>ANGLETOFINESHIFT];\n',
+     '    sinea = finesine[((unsigned)anglea)>>ANGLETOFINESHIFT];\n    sineb = finesine[((unsigned)angleb)>>ANGLETOFINESHIFT];\n')
+edit('p_enemy.c', '    c = 0;\n    stop = (actor->lastlook-1)&PLAYERSMASK;\n\n    for ( ; ; actor->lastlook = (actor->lastlook+1)&PLAYERSMASK )\n    {\n        if (!playeringame[actor->lastlook])\n            continue;\n\n        if (c++ == 2',
+     '    c = 0;\n    actor->lastlook &= PLAYERSMASK;     // lastlook=-1 (aun sin usar) leia playeringame[-1]\n    stop = (actor->lastlook-1)&PLAYERSMASK;\n\n    for ( ; ; actor->lastlook = (actor->lastlook+1)&PLAYERSMASK )\n    {\n        if (!playeringame[actor->lastlook])\n            continue;\n\n        if (c++ == 2')
 print('parches aplicados')

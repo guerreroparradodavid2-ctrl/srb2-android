@@ -69,6 +69,9 @@ extern fixed_t          windowtop;
 extern fixed_t          windowbottom;
 
 extern fixed_t          pspritescale;
+
+// Limita un fotograma al numero de fotogramas que tiene el sprite (evita leer fuera del arreglo)
+int R_ClampSpriteFrame (spritedef_t* sprdef, int frame);
 extern fixed_t          pspriteiscale;
 extern fixed_t          pspriteyscale;  //added:02-02-98:for aspect ratio
 

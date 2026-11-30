@@ -709,6 +709,16 @@ static void R_DrawVisSprite ( vissprite_t*          vis,
 }
 
 
+// El estado S_PLAY_FALL2 usa el fotograma 32 pero la skin de Sonic solo tiene 32 (0-31):
+// sin este limite se leia memoria ajena y el juego se caia al empezar a caer (p. ej. tras un muelle).
+int R_ClampSpriteFrame (spritedef_t* sprdef, int frame)
+{
+    frame &= FF_FRAMEMASK;
+    if (frame >= sprdef->numframes)
+        frame = sprdef->numframes - 1;
+    return frame < 0 ? 0 : frame;
+}
+
 //
 // R_ProjectSprite
 // Generates a vissprite for a thing
@@ -807,7 +817,9 @@ static void R_ProjectSprite (mobj_t* thing)
         I_Error ("R_ProjectSprite: invalid sprite frame %i : %i ",
                  thing->sprite, thing->frame);
 #endif
-    sprframe = &sprdef->spriteframes[ thing->frame & FF_FRAMEMASK];
+    if (sprdef->numframes < 1)
+        return;
+    sprframe = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, thing->frame) ];
 
     if (sprframe->rotate)
     {
@@ -1020,7 +1032,7 @@ void R_DrawPSprite (pspdef_t* psp)
         I_Error ("R_ProjectSprite: invalid sprite frame %i : %i ",
                  psp->state->sprite, psp->state->frame);
 #endif
-    sprframe = &sprdef->spriteframes[ psp->state->frame & FF_FRAMEMASK ];
+    sprframe = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, psp->state->frame) ];
 
     //Fab:debug
     //if (sprframe==NULL)

@@ -519,7 +519,7 @@ void F_CastDrawer (void)
 
     // draw the current frame in the middle of the screen
     sprdef = &sprites[caststate->sprite];
-    sprframe = &sprdef->spriteframes[ caststate->frame & FF_FRAMEMASK];
+    sprframe = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, caststate->frame) ];
     lump = sprframe->lumppat[0];      //Fab: see R_InitSprites for more
     flip = (boolean)sprframe->flip[0];
 

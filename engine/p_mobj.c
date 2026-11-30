@@ -1813,7 +1813,7 @@ void P_SpawnMapThing (mapthing_t* mthing)
         if (mthing->type == mobjinfo[i].doomednum)
             break;
 
-    if (i==NUMMOBJTYPES && (!i == 84 || !i == 44)) // Tails 08-05-2001
+    if (i==NUMMOBJTYPES) // el parche de Tails (!i == 84) nunca se cumplia: se leia mobjinfo[NUMMOBJTYPES], fuera del arreglo
     {
         CONS_Printf ("\2P_SpawnMapThing: Unknown type %i at (%i, %i)\n",
                       mthing->type,

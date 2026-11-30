@@ -679,7 +679,7 @@ void M_DrawSetupMultiPlayerMenu(void)
 
     // skin 0 is default player sprite
     sprdef    = &skins[R_SkinAvailable(setupm_cvskin->string)].spritedef;
-    sprframe  = &sprdef->spriteframes[ multi_state->frame & FF_FRAMEMASK];
+    sprframe  = &sprdef->spriteframes[ R_ClampSpriteFrame(sprdef, multi_state->frame) ];
     lump  = sprframe->lumppat[0];
     patch = W_CachePatchNum (lump, PU_CACHE);
 
