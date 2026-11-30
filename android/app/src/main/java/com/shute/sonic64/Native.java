@@ -13,6 +13,10 @@ public class Native {
     /** 0 sin arrancar, 1 jugando, 2 salio, 3 error. */
     public static native int state();
     public static native void pause(boolean p);
+    /** Pide al motor "frames" fotogramas de efectos ya mezclados (16 bits, estereo, 44100 Hz) y los deja en out. */
+    public static native int audio(short[] out, int frames);
+    /** Siguiente orden de musica del motor ("P 3 1" tocar music_3.mid en bucle, "S", "A", "R", "V 15") o null. */
+    public static native String music();
     public static native String error();
     public static native String log();
 }

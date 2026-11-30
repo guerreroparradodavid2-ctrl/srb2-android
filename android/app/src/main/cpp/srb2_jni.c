@@ -262,6 +262,34 @@ Java_com_shute_sonic64_Native_pause(JNIEnv *env, jclass cls, jboolean p)
     }
 }
 
+/* Efectos de sonido ya mezclados por el motor (platform/snd_mixer.c): PCM de 16 bits, estereo, PORT_AUDIO_RATE.
+ * Lo llama el hilo de audio de Java (Audio.java) una y otra vez; el AudioTrack frena el ritmo. */
+JNIEXPORT jint JNICALL
+Java_com_shute_sonic64_Native_audio(JNIEnv *env, jclass cls, jshortArray out, jint frames)
+{
+    static short tmp[2 * 4096];      /* solo lo toca el hilo de audio */
+    jsize len;
+    (void)cls;
+    if (!out || frames <= 0) return 0;
+    if (frames > 4096) frames = 4096;
+    len = (*env)->GetArrayLength(env, out);
+    if (len / 2 < frames) frames = len / 2;
+    if (frames <= 0) return 0;
+    port_audio_mix(tmp, frames);
+    (*env)->SetShortArrayRegion(env, out, 0, frames * 2, tmp);
+    return frames;
+}
+
+/* Siguiente orden de musica del motor ("P 3 1", "S", "A", "R", "V 15") o null si no hay ninguna. */
+JNIEXPORT jstring JNICALL
+Java_com_shute_sonic64_Native_music(JNIEnv *env, jclass cls)
+{
+    char cmd[64];
+    (void)cls;
+    if (!port_music_poll(cmd, sizeof cmd)) return NULL;
+    return (*env)->NewStringUTF(env, cmd);
+}
+
 static void clean_text(char *s)
 {
     for (; *s; s++)

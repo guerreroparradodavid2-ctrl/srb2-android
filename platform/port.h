@@ -34,4 +34,17 @@ int port_run(int argc, char **argv);
 /* Ajustes que se pueden cambiar antes de port_run (memoria de la "zona" del motor, en MB). */
 void port_set_zone_mb(int mb);
 
+/* ---- SONIDO (platform/snd_mixer.c) ---------------------------------------- */
+
+/* Frecuencia de salida del mezclador (PCM de 16 bits, estereo: izq, der, izq, der...). */
+#define PORT_AUDIO_RATE 44100
+
+/* Rellena "out" con "frames" fotogramas de efectos de sonido ya mezclados. Lo llama el hilo de audio
+ * del frontend (Android: el que alimenta AudioTrack). Escribe silencio si no suena nada. */
+int port_audio_mix(short *out, int frames);
+
+/* Siguiente orden de musica pendiente para el frontend (texto): "P N L" tocar music_N.mid (L=1 en
+ * bucle), "S" parar, "A" pausa, "R" seguir, "V v" volumen 0..31. Devuelve 1 si habia una. */
+int port_music_poll(char *cmd, int n);
+
 #endif

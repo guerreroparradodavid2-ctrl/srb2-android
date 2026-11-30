@@ -9,7 +9,7 @@ file(GLOB ENGINE_SRC "${ROOT}/engine/*.c")
 # i_tcp.c es la red por sockets (en Android solo hay partida de un jugador, ver I_InitNetwork en i_port.c)
 list(FILTER ENGINE_SRC EXCLUDE REGEX "(qmus2mid_sdl|r_draw16|r_draw8|i_tcp)\\.c$")
 
-add_library(srb2 SHARED ${ENGINE_SRC} "${ROOT}/platform/i_port.c" srb2_jni.c)
+add_library(srb2 SHARED ${ENGINE_SRC} "${ROOT}/platform/i_port.c" "${ROOT}/platform/snd_mixer.c" srb2_jni.c)
 
 target_include_directories(srb2 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/compat" "${ROOT}/engine" "${ROOT}/platform")

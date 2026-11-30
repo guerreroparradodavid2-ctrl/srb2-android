@@ -7,7 +7,7 @@ SAN     ?=
 CFLAGS  ?= -std=gnu89 -O1 -g -fno-strict-aliasing -fwrapv -fcommon -w
 CFLAGS  += -DLINUX -DNORMALUNIX -Iengine $(SAN)
 ENGINE  := $(filter-out engine/qmus2mid_sdl.c engine/r_draw16.c engine/r_draw8.c,$(wildcard engine/*.c))
-OBJS    := $(patsubst %.c,$(BUILD)/%.o,$(ENGINE)) $(BUILD)/platform/i_port.o $(BUILD)/tools/host_main.o
+OBJS    := $(patsubst %.c,$(BUILD)/%.o,$(ENGINE)) $(BUILD)/platform/i_port.o $(BUILD)/platform/snd_mixer.o $(BUILD)/tools/host_main.o
 
 $(BUILD)/srb2_host: $(OBJS)
 	$(CC) $(LDFLAGS) $(SAN) -o $@ $(OBJS) -lm
@@ -18,3 +18,10 @@ $(BUILD)/%.o: %.c
 
 clean:
 	rm -rf $(BUILD)
+
+# Prueba del mezclador de sonido con un Srb2.srb de verdad:  make -f Makefile.host test-mixer WAD=/ruta/Srb2.srb
+WAD ?= Srb2.srb
+test-mixer:
+	@mkdir -p $(BUILD)/t
+	$(CC) -std=gnu89 -g -O1 -fno-strict-aliasing -fwrapv -fcommon -w -DLINUX -DNORMALUNIX -Iengine $(SAN) tools/test_mixer.c platform/snd_mixer.c -o $(BUILD)/t/test_mixer -lm -lpthread
+	cd $(BUILD)/t && ./test_mixer $(abspath $(WAD))

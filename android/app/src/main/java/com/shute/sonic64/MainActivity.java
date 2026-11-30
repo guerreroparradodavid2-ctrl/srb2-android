@@ -19,11 +19,12 @@ import java.io.OutputStream;
 
 public class MainActivity extends Activity {
     static final int REQ_PICK = 1;
-    /** Parametros del motor: sin sonido (aun no esta hecho), directo al nivel 1. */
-    static final String GAME_ARGS = "-nosound -nomusic -warp 1 -skill 1";
+    /** Parametros del motor: directo al nivel 1 (con sonido y musica). */
+    static final String GAME_ARGS = "-warp 1 -skill 1";
 
     File dataFile;
     GameView gv;
+    Audio audio;
     boolean gameStarted;
     TextView info;
     Button pick;
@@ -135,6 +136,8 @@ public class MainActivity extends Activity {
             return;
         }
         gameStarted = true;
+        audio = new Audio(this, getFilesDir());
+        audio.start();
         gv = new GameView(this);
         setContentView(gv);
     }
@@ -156,12 +159,14 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         if (gameStarted) Native.pause(true);
+        if (audio != null) audio.pause(true);
     }
 
     @Override protected void onResume() {
         super.onResume();
         hideBars();
         if (gameStarted) Native.pause(false);
+        if (audio != null) audio.pause(false);
     }
 
     /** El boton Atras abre/cierra el menu del juego (como la tecla Esc). */
@@ -177,6 +182,7 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         super.onDestroy();
         if (gv != null) gv.stop = true;
+        if (audio != null) audio.stop();
         // el motor corre en un hilo nativo que no sabe terminar solo: cerramos el proceso entero
         if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
     }

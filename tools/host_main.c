@@ -3,7 +3,9 @@
  *   HOST_OUT=carpeta   donde escribir las capturas (por defecto .)
  *   HOST_SHOTS=3000,6000   capturas a esos milisegundos
  *   HOST_KEYS=2000:d:UP,5000:u:UP   tecla (d=pulsar, u=soltar) a esos milisegundos
- *   HOST_RUN_MS=8000   cerrar pasado ese tiempo */
+ *   HOST_RUN_MS=8000   cerrar pasado ese tiempo
+ *   HOST_AUDIO=sonido.wav   graba el audio de los efectos (mezclador de platform/snd_mixer.c); las ordenes
+ *                           de musica se escriben en pantalla como "[host] musica: P 1 1" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -86,13 +88,53 @@ static void parse_env(void)
     }
 }
 
+/* ---- audio de pruebas: el mezclador se "toca" en tiempo real y se guarda en un WAV ---- */
+static const char *wavpath;
+static short *abuf;
+static size_t alen, acap;           /* en fotogramas estereo */
+
+static void put32(FILE *f, uint32_t v) { fputc(v & 255, f); fputc((v >> 8) & 255, f); fputc((v >> 16) & 255, f); fputc((v >> 24) & 255, f); }
+static void put16(FILE *f, unsigned v) { fputc(v & 255, f); fputc((v >> 8) & 255, f); }
+
+static void write_wav(void)
+{
+    FILE *f;
+    size_t i;
+    if (!wavpath || !abuf) return;
+    f = fopen(wavpath, "wb");
+    if (!f) { perror(wavpath); return; }
+    fwrite("RIFF", 1, 4, f); put32(f, (uint32_t)(36 + alen * 4)); fwrite("WAVEfmt ", 1, 8, f);
+    put32(f, 16); put16(f, 1); put16(f, 2); put32(f, PORT_AUDIO_RATE); put32(f, PORT_AUDIO_RATE * 4); put16(f, 4); put16(f, 16);
+    fwrite("data", 1, 4, f); put32(f, (uint32_t)(alen * 4));
+    for (i = 0; i < alen * 2; i++) put16(f, (unsigned short)abuf[i]);
+    fclose(f);
+    fprintf(stderr, "[host] audio guardado en %s (%.2f s)\n", wavpath, (double)alen / PORT_AUDIO_RATE);
+}
+
+static void audio_pump(uint32_t now)
+{
+    char cmd[64];
+    size_t target = (size_t)((uint64_t)now * PORT_AUDIO_RATE / 1000), n;
+    if (wavpath && target > alen) {
+        n = target - alen;
+        if (alen + n > acap) {
+            acap = (alen + n) * 2 + 4096;
+            abuf = (short *)realloc(abuf, acap * 2 * sizeof(short));
+        }
+        port_audio_mix(abuf + alen * 2, (int)n);
+        alen += n;
+    }
+    while (port_music_poll(cmd, sizeof cmd)) fprintf(stderr, "[host] musica: %s (%u ms)\n", cmd, now);
+}
+
 void port_present(const uint8_t *fb, int w, int h, const uint32_t *pal)
 {
     uint32_t now;
     int i;
-    if (!t_start) { t_start = port_ms(); parse_env(); }
+    if (!t_start) { t_start = port_ms(); parse_env(); if ((wavpath = getenv("HOST_AUDIO"))) atexit(write_wav); }
     now = port_ms() - t_start;
     frames++;
+    audio_pump(now);
     for (i = 0; i < nkev; i++)
         if (!kevs[i].done && now >= kevs[i].ms) { kevs[i].done = 1; port_key(kevs[i].down, kevs[i].key); }
     for (i = 0; i < nshots; i++)
