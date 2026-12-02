@@ -1,0 +1,40 @@
+name: srb2-n64
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  rom:
+    runs-on: ubuntu-latest
+    env:
+      N64_INST: /opt/libdragon
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libpng-dev git curl
+      - name: Toolchain MIPS (precompilado)
+        run: |
+          curl -fL -o toolchain.deb https://github.com/DragonMinded/libdragon/releases/download/toolchain-continuous-prerelease/gcc-toolchain-mips64-x86_64.deb
+          sudo dpkg -i toolchain.deb
+          ls /opt/libdragon/bin | head
+      - name: libdragon (SDK)
+        run: |
+          git clone --depth 1 https://github.com/DragonMinded/libdragon.git
+          cd libdragon
+          sudo -E env "PATH=$PATH:/opt/libdragon/bin" ./build.sh
+      - name: Compilar el programa de la N64
+        run: |
+          export PATH=$PATH:/opt/libdragon/bin
+          make -f Makefile.n64 -j2 all build/n64/tamano.txt
+          ls -l srb2.z64
+          cp build/n64/srb2.map build/n64/tamano.txt . 2>/dev/null || true
+          head -40 tamano.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SRB2_N64
+          path: |
+            srb2.z64
+            tamano.txt
+            srb2.map

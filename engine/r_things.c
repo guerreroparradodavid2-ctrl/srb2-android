@@ -281,7 +281,7 @@ boolean R_AddSingleSpriteDef (char* sprname, spritedef_t* spritedef, int wadnum,
     lumpinfo_t* lumpinfo;
     patch_t     patch;
 
-    intname = *(int *)sprname;
+    memcpy (&intname, sprname, sizeof(intname));   // sprname puede estar en direccion impar
 
     memset (sprtemp,-1, sizeof(sprtemp));
     maxframe = -1;
@@ -2029,7 +2029,7 @@ next_token:
         lumpnum++;
         lumpinfo = wadfiles[wadnum]->lumpinfo;
         sprname = lumpinfo[lumpnum].name;
-        intname = *(int *)sprname;
+        memcpy (&intname, sprname, sizeof(intname));
 
         // skip to end of this skin's frames
         lastlump = lumpnum;

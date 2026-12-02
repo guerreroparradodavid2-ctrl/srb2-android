@@ -96,7 +96,7 @@ typedef struct
     short               drone;
 
     // The packet data to be sent.
-    char                data[MAXPACKETLENGHT];
+    char                data[MAXPACKETLENGHT] __attribute__((aligned(4)));   // alineado: netbuffer apunta aqui
 
 } doomcom_t;
 

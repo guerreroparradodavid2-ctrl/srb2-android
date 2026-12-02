@@ -13,13 +13,23 @@
 #include <unistd.h>
 #include "../platform/port.h"
 #include "../engine/keys.h"
+#ifdef PORT_HOST_MEMPROBE
+#include "../engine/doomtype.h"
+#include "../engine/z_zone.h"
+#endif
 
 static const char *outdir = ".";
 static uint32_t t_start;
 
+/* HOST_VTIME=1: reloj virtual y determinista (avanza 1 ms por llamada) para comparar dos compilaciones fotograma a fotograma */
+static int vtime_on = -1;
+static uint32_t vtime_now;
+
 uint32_t port_ms(void)
 {
     struct timespec ts;
+    if (vtime_on < 0) vtime_on = getenv("HOST_VTIME") != NULL;
+    if (vtime_on) return ++vtime_now;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint32_t)(ts.tv_sec * 1000u + ts.tv_nsec / 1000000u);
 }
@@ -135,6 +145,18 @@ void port_present(const uint8_t *fb, int w, int h, const uint32_t *pal)
     now = port_ms() - t_start;
     frames++;
     audio_pump(now);
+#ifdef PORT_HOST_MEMPROBE
+    {
+        static uint32_t next_probe;
+        if (getenv("HOST_MEM") && now >= next_probe) {
+            int fr, ca, us, big;
+            next_probe = now + 2000;
+            Z_FreeMemory(&fr, &ca, &us, &big);
+            fprintf(stderr, "[mem] t=%5u ms  usado %6d KB  cache %6d KB  libre %6d KB  mayor bloque libre %6d KB  (etiq: static %d level %d cache %d)\n",
+                    now, us >> 10, ca >> 10, fr >> 10, big >> 10, Z_TagUsage(1) >> 10, Z_TagUsage(50) >> 10, Z_TagUsage(101) >> 10);
+        }
+    }
+#endif
     for (i = 0; i < nkev; i++)
         if (!kevs[i].done && now >= kevs[i].ms) { kevs[i].done = 1; port_key(kevs[i].down, kevs[i].key); }
     for (i = 0; i < nshots; i++)
@@ -149,7 +171,7 @@ void port_present(const uint8_t *fb, int w, int h, const uint32_t *pal)
         fprintf(stderr, "[host] fin: %d fotogramas en %u ms\n", frames, now);
         exit(0);
     }
-    usleep(1000);
+    if (!vtime_on) usleep(1000);
 }
 
 int main(int argc, char **argv)

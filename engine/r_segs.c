@@ -337,7 +337,7 @@ static void R_DrawWallSplats ()
             dc_iscale = 0xffffffffu / (unsigned)spryscale;
 
             // find column of patch, from perspective
-            angle = (rw_centerangle + xtoviewangle[dc_x])>>ANGLETOFINESHIFT;
+            angle = ((rw_centerangle + xtoviewangle[dc_x])>>ANGLETOFINESHIFT) & (FINEANGLES/2-1);
             texturecolumn = rw_offset2 - splat->offset - FixedMul(finetangent[angle],rw_distance);
 
             //texturecolumn &= 7;
@@ -1064,7 +1064,7 @@ void R_RenderSegLoop (void)
 
         //SoM: Calculate offsets for Thick fake floors.
         // calculate texture offset
-        angle = (rw_centerangle + xtoviewangle[rw_x])>>ANGLETOFINESHIFT;
+        angle = ((rw_centerangle + xtoviewangle[rw_x])>>ANGLETOFINESHIFT) & (FINEANGLES/2-1);   // sin la mascara leia fuera de finetangent[] cuando la pared no lleva textura
         texturecolumn = rw_offset-FixedMul(finetangent[angle],rw_distance);
         texturecolumn >>= FRACBITS;
 

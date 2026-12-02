@@ -60,8 +60,12 @@
 //#define MAXVIDHEIGHT    768  // lots of tables are allocated with the MAX
 
 //Tails
+#ifndef MAXVIDWIDTH
 #define MAXVIDWIDTH     640  //dont set this too high because actually
+#endif
+#ifndef MAXVIDHEIGHT
 #define MAXVIDHEIGHT    400  // lots of tables are allocated with the MAX
+#endif
                             // size.
 #define BASEVIDWIDTH    320   //NEVER CHANGE THIS! this is the original
 #define BASEVIDHEIGHT   200  // resolution of the graphics.

@@ -141,7 +141,9 @@ static int oldsendbyte=0;
 // -----------------------------------------------------------------
 //  Some stuct and function for acknowledgment of packets
 // -----------------------------------------------------------------
+#ifndef MAXACKPACKETS
 #define MAXACKPACKETS    64 // minimum number of nodes
+#endif
 #define MAXACKTOSEND     64
 #define URGENTFREESLOTENUM   6
 #define ACKTOSENDTIMEOUT  2

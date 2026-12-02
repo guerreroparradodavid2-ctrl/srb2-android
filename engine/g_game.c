@@ -2494,7 +2494,7 @@ void G_WriteDemoTiccmd (ticcmd_t* cmd,int playernum)
 
     if(cmd->angleturn != oldcmd[playernum].angleturn)
     {
-        *(short *)demo_p = cmd->angleturn;
+        { short tmp_ = cmd->angleturn; memcpy (demo_p, &tmp_, sizeof(tmp_)); }
         demo_p +=2;
         oldcmd[playernum].angleturn=cmd->angleturn;
         ziptic|=ZT_ANGLE;
@@ -2509,7 +2509,7 @@ void G_WriteDemoTiccmd (ticcmd_t* cmd,int playernum)
 
     if(cmd->aiming != oldcmd[playernum].aiming)
     {
-        *(short *)demo_p = cmd->aiming;
+        { short tmp_ = cmd->aiming; memcpy (demo_p, &tmp_, sizeof(tmp_)); }
         demo_p+=2;
         oldcmd[playernum].aiming=cmd->aiming;
         ziptic|=ZT_AIMING;

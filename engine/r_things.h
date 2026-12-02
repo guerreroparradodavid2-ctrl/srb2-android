@@ -52,7 +52,9 @@
 // Fab: this is a hack : should allocate the lookup tables per sprite
 #define     MAXSPRITELUMPS     4096
 
+#ifndef MAXVISSPRITES
 #define MAXVISSPRITES   384 // added 2-2-98 was 128
+#endif
 
 // Constant arrays used for psprite clipping
 //  and initializing clipping.

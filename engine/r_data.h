@@ -62,7 +62,7 @@
 // into the rectangular texture space using origin
 // and possibly other attributes.
 //
-typedef struct
+typedef struct __attribute__((packed))   // se lee tal cual del WAD, en cualquier direccion par (MIPS no admite accesos desalineados)
 {
     short       originx;
     short       originy;
@@ -77,7 +77,7 @@ typedef struct
 // A DOOM wall texture is a list of patches
 // which are to be combined in a predefined order.
 //
-typedef struct
+typedef struct __attribute__((packed))
 {
     char                name[8];
     boolean             masked;

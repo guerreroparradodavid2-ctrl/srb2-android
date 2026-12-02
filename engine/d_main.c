@@ -176,6 +176,13 @@
 
 #include "time.h" // Tails 11-15-2001
 
+#ifdef PORT_N64
+// N64: el WAD (srb2.srb) va dentro de la ROM, no hay sistema de ficheros (ver platform/n64_rom.c)
+#include "../platform/n64_rom.h"
+#define access  n64rom_access
+#define getcwd  n64rom_getcwd
+#endif
+
 #ifdef HWRENDER
 #include "hardware/hw_main.h"   // 3D View Rendering
 #endif
@@ -1398,7 +1405,12 @@ void D_DoomMain (void)
     }
 
 // Do special stuff around Christmas time and New Years Tails 11-15-2001
-	if( (t1 = time( (time_t *) 0 )) != (time_t) -1 )
+#ifdef PORT_N64
+	t1 = (time_t) -1;   // la N64 no tiene reloj: sin modos de Ano Nuevo ni Navidad
+#else
+	t1 = time( (time_t *) 0 );
+#endif
+	if( t1 != (time_t) -1 )
 	{
 		tptr = localtime(&t1);
 		if(tptr->tm_mon < 1 && tptr->tm_mday == 1) // New Year's Day

@@ -149,7 +149,9 @@ extern byte     demoversion;
 // The maximum number of players, multiplayer/networking.
 // NOTE: it needs more than this to increase the number of players...
 
+#ifndef MAXPLAYERS
 #define MAXPLAYERS              32      // TODO: ... more!!!
+#endif
 #define MAXSKINS                MAXPLAYERS
 #define PLAYERSMASK             (MAXPLAYERS-1)
 #define MAXPLAYERNAME           21

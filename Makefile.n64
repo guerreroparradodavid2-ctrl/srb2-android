@@ -1,0 +1,59 @@
+# Makefile.n64 - SRB2 (Demo 4.1) para la Nintendo 64 con libdragon.
+#   make -f Makefile.n64       ->  srb2.z64  (solo el PROGRAMA; el juego Srb2.srb se le anade despues:
+#                                  tools/montar_rom_n64.sh)
+# Solo usa la CPU (VI, PI, SI): sin RSP ni RDP. Pensado para 4 MB de RAM, SIN Expansion Pak.
+BUILD_DIR  = build/n64
+SOURCE_DIR = no_se_usa
+include $(N64_INST)/include/n64.mk
+
+ENGINE_SRC := $(filter-out engine/qmus2mid_sdl.c engine/r_draw16.c engine/r_draw8.c engine/i_tcp.c,$(wildcard engine/*.c))
+PLAT_SRC   := platform/i_port.c platform/snd_mixer.c platform/n64_rom.c platform/n64_main.c
+OBJS       := $(patsubst %.c,$(BUILD_DIR)/%.o,$(ENGINE_SRC) $(PLAT_SRC))
+
+# Perillas de memoria del motor (ver engine/doomdef.h, r_things.h, d_net.c, screen.h):
+#   jugadores 8, suelos 3D 16, sprites visibles 384, paquetes de red 4, tablas del render para 320x200
+#   (con 16 columnas/filas de margen: el render lee una posicion mas alla del borde).
+#   Comprobado en el PC con ASan/UBSan en los mapas 1-21: sin errores nuevos y los mismos fotogramas (salvo el mapa 3:
+#   con 8 jugadores la IA elige a quien mirar de otra forma; los mapas 4 y 5 no son repetibles ni con los valores normales).
+KNOBS = -DMAXPLAYERS=8 -DMAXFFLOORS=16 -DMAXVISSPRITES=384 -DMAXACKPACKETS=4 -DMAXVIDWIDTH=336 -DMAXVIDHEIGHT=208
+
+COMUN = -march=vr4300 -mtune=vr4300 -mabi=o64 -I$(N64_INCLUDEDIR) -DN64 -DPORT_N64 -DPORT_NO_THREADS \
+        -ffunction-sections -fdata-sections -MMD -Iplatform -Iengine -w
+
+# El motor es codigo C de 1999: dialecto gnu89, "char" con signo, sin optimizaciones por alias, "common" permitido.
+# -Os en general (la cache de instrucciones de la N64 es de 8 KB y la RAM de 4 MB) y -O2 en los bucles calientes.
+ENGINE_CFLAGS = $(COMUN) -std=gnu89 -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -DLINUX -DNORMALUNIX $(KNOBS)
+HOT = r_draw r_segs r_plane r_things r_bsp r_main r_data r_splats m_fixed v_video tables p_maputl p_map p_sight p_mobj p_tick p_user
+
+$(BUILD_DIR)/engine/%.o: engine/%.c
+	@mkdir -p $(dir $@)
+	@echo "    [CC] $<"
+	$(N64_CC) -c $(ENGINE_CFLAGS) $(if $(filter $*,$(HOT)),-O2,-Os) -o $@ $<
+
+# la capa de plataforma que ve las cabeceras del motor
+$(BUILD_DIR)/platform/i_port.o $(BUILD_DIR)/platform/snd_mixer.o: $(BUILD_DIR)/platform/%.o: platform/%.c
+	@mkdir -p $(dir $@)
+	@echo "    [CC] $<"
+	$(N64_CC) -c $(ENGINE_CFLAGS) -Os -o $@ $<
+
+# el frontend de libdragon (no ve las cabeceras del motor, salvo keys.h)
+$(BUILD_DIR)/platform/n64_%.o: platform/n64_%.c
+	@mkdir -p $(dir $@)
+	@echo "    [CC] $<"
+	$(N64_CC) -c $(COMUN) -std=gnu17 -O2 -o $@ $<
+
+all: srb2.z64
+
+$(BUILD_DIR)/srb2.elf: $(OBJS)
+srb2.z64: N64_ROM_TITLE = "SRB2 N64"
+
+# lista de lo que mas ocupa (para ajustar la memoria): se sube junto al programa
+$(BUILD_DIR)/tamano.txt: $(BUILD_DIR)/srb2.elf
+	$(N64_SIZE) -A $< > $@
+	$(N64_NM) -S --size-sort -t d $< | tail -60 >> $@
+
+clean:
+	rm -rf $(BUILD_DIR) *.z64
+
+-include $(OBJS:.o=.d)
+.PHONY: all clean

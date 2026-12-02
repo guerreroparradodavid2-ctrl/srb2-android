@@ -34,6 +34,18 @@ int port_run(int argc, char **argv);
 /* Ajustes que se pueden cambiar antes de port_run (memoria de la "zona" del motor, en MB). */
 void port_set_zone_mb(int mb);
 
+/* Igual, pero en KB (la N64 solo tiene 4 MB y cada KB cuenta). Si es > 0 manda sobre port_set_zone_mb. */
+void port_set_zone_kb(int kb);
+
+/* 1 si hay un menu del motor abierto (la N64 usa A como Enter en los menus y como saltar en el juego). */
+int port_menu_active(void);
+
+/* ---- SOLO N64 (-DPORT_N64) ------------------------------------------------ */
+
+/* Lo implementa el frontend de la N64 (platform/n64_main.c): lee el mando y llama a port_key().
+ * I_GetEvent lo llama una vez por pasada del bucle del motor. */
+void port_poll(void);
+
 /* ---- SONIDO (platform/snd_mixer.c) ---------------------------------------- */
 
 /* Frecuencia de salida del mezclador (PCM de 16 bits, estereo: izq, der, izq, der...). */

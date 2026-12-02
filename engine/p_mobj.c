@@ -1779,6 +1779,8 @@ void P_SpawnMapThing (mapthing_t* mthing)
              mthing->type=mthing->type-4001+5;
 
         // save spots for respawning in network games
+        if (mthing->type-1 >= MAXPLAYERS)   // con MAXPLAYERS reducido (N64) sobran los inicios de los jugadores 9..32
+            return;
         playerstarts[mthing->type-1] = *mthing;
         if ((cv_deathmatch.value==0 || cv_gametype.value==0) && demoversion<128) // Tails 03-13-2001
             P_SpawnPlayer (mthing);

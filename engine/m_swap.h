@@ -41,12 +41,15 @@
 
 
 // Endianess handling.
-// WAD files are stored little endian.
+// WAD files are stored little endian. On big endian machines (the Nintendo 64, or a PC build made
+// with -D__BIG_ENDIAN__ to test that) SHORT() and LONG() swap the bytes; on little endian ones they do nothing.
+#if !defined(__BIG_ENDIAN__) && defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#define __BIG_ENDIAN__ 1
+#endif
+
 #ifdef __BIG_ENDIAN__
-short   SwapSHORT(short);
-long    SwapLONG(long);
-#define SHORT(x)        ((unsigned short)(((x)<<8) | ((x)>>8))))
-#define LONG(x)         ((unsigned long)(((x)>>24) | (((x)>>8) & 0xff00) | (((x)<<8) & 0xff0000) | ((x)<<24)))
+#define SHORT(x)        ((__typeof__(x))__builtin_bswap16((unsigned short)(x)))
+#define LONG(x)         ((__typeof__(x))__builtin_bswap32((unsigned int)(x)))
 #else
 #define SHORT(x)        (x)
 #define LONG(x)         (x)

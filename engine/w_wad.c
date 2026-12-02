@@ -96,6 +96,15 @@
 #include "hardware/hw_main.h"
 #endif
 
+#ifdef PORT_N64
+#include "../platform/n64_rom.h"
+#define open  n64rom_open
+#define read  n64rom_read
+#define lseek n64rom_lseek
+#define close n64rom_close
+#define fstat n64rom_fstat
+#endif
+
 
 //===========================================================================
 //                                                                    GLOBALS
@@ -139,6 +148,7 @@ int W_LoadWadFile (char *filename)
     wadinfo_t        header;
     int              numlumps;
     filelump_t*      fileinfo;
+    filelump_t*      fileinfo_base;
     lumpinfo_t*      lump_p;
     lumpinfo_t*      lumpinfo;
     lumpcache_t*     lumpcache;
@@ -201,7 +211,9 @@ int W_LoadWadFile (char *filename)
 
     // read wad file directory
     length = header.numlumps*sizeof(filelump_t);
-    fileinfo = alloca (length);
+    fileinfo = fileinfo_base = malloc (length);   // en el heap, no con alloca: la pila de la N64 es de 64 KB
+    if (!fileinfo)
+        I_Error ("W_LoadWadFile: sin memoria para el directorio del WAD (%i bytes)", length);
     lseek (handle, header.infotableofs, SEEK_SET);
     read (handle, fileinfo, length);
 
@@ -217,6 +229,7 @@ int W_LoadWadFile (char *filename)
         lump_p->size     = LONG(fileinfo->size);
         strncpy (lump_p->name, fileinfo->name, 8);
     }
+    free (fileinfo_base);
 
     //
     //  link wad file to search files

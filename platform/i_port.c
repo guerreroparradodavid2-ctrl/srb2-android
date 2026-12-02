@@ -63,7 +63,11 @@ char *strlwr(char *s)
 byte mb_used = 32;                      /* memoria de la "zona" del motor, en MB */
 JoyType_t Joystick;
 
+static int zone_kb;                     /* si es > 0, tamano de la zona en KB (manda sobre mb_used) */
+
 void port_set_zone_mb(int mb) { mb_used = (byte)mb; }
+void port_set_zone_kb(int kb) { zone_kb = kb; }
+int  port_menu_active(void)   { return menuactive ? 1 : 0; }
 
 static int quiting = 0;
 static ticcmd_t emptycmd;
@@ -84,9 +88,27 @@ byte *I_ZoneBase(int *size)
 {
     byte *tmb;
     *size = (int)mb_used * 1024 * 1024;
+#ifdef PORT_HOST_MEMPROBE
+    if (getenv("SRB2_ZONE_KB")) *size = atoi(getenv("SRB2_ZONE_KB")) * 1024;   /* solo pruebas en el PC */
+#endif
+    if (zone_kb > 0) *size = zone_kb * 1024;
+#ifdef PORT_N64
+    /* la N64 solo tiene 4 MB: si no cabe lo pedido se baja de 32 en 32 KB hasta que quepa */
+    tmb = NULL;
+    while (*size >= 512 * 1024 && !(tmb = (byte *)calloc((size_t)*size, 1)))
+        *size -= 32 * 1024;
+    {
+        char info[64];
+        snprintf(info, sizeof info, "zona del motor: %d KB", *size / 1024);
+        port_log(info);
+    }
+    if (!tmb)
+        I_Error("Sin memoria para el motor: solo caben %d KB", *size / 1024);
+#else
     tmb = (byte *)calloc((size_t)*size, 1);
     if (!tmb)
         I_Error("No se pudieron reservar %d MB para el motor", (int)mb_used);
+#endif
     return tmb;
 }
 
@@ -194,9 +216,15 @@ int VID_SetMode(int modenum)
     if (!vid.buffer)
         I_Error("Sin memoria para la pantalla (%d bytes)", (int)size);
 
+#ifdef PORT_N64
+    /* la N64 va justa de memoria: vid.direct reutiliza la pantalla 3 (solo la usan las transiciones) */
+    vid.direct = vid.buffer + 3 * (size_t)(vid.width * vid.height * vid.bpp);
+    (void)port_direct;
+#else
     free(port_direct);
     port_direct = (byte *)calloc((size_t)(vid.width * vid.height), 1);
     vid.direct  = port_direct;
+#endif
 
     vid.recalc = 1;
     port_mode_set = 1;
@@ -269,6 +297,9 @@ void port_key(int down, int engine_key)
 void I_GetEvent(void)
 {
     event_t ev;
+#ifdef PORT_N64
+    port_poll();                                        /* el mando de la N64 se lee aqui, sin hilos */
+#endif
     while (kq_tail != kq_head) {
         unsigned t = kq_tail;
         ev.type  = kq_down[t % KQ_SIZE] ? ev_keydown : ev_keyup;
