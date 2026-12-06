@@ -7,10 +7,11 @@ El mismo motor (Doom Legacy 1.30 + SRB2) que ya funciona en el PC y en la APK, c
 ## Como se obtiene la ROM (todo desde Termux)
 
 ```
-cd ~/srb2 && unzip -oq "$(ls -t ~/storage/downloads/srb2_parche3*.zip | head -1)" && bash tools/subir_n64.sh "N64 primera version"
+cd ~/srb2 && unzip -oq "$(ls -t ~/storage/downloads/srb2_parche4*.zip | head -1)" && bash tools/subir_n64.sh "N64 parche 4"
 ```
 
 1. `subir_n64.sh` sube el codigo a GitHub y espera a que `.github/workflows/n64.yml` compile el programa (8-12 min).
+   Si la compilacion falla, el flujo de GitHub escribe TODOS los errores de una vez (no solo el primero).
 2. `bajar_n64.sh` baja `srb2.z64` (solo el programa) y llama a `montar_rom_n64.sh`.
 3. `montar_rom_n64.sh` rellena el programa con ceros hasta 4 MB y le pega detras `Srb2.srb` (el juego, que no esta en el
    repositorio). Resultado: `Descargas/SRB2_N64_<commit>.z64`, la ROM que se prueba en ares o se copia a la flashcart.
@@ -49,6 +50,10 @@ big endian y el WAD little endian, el motor convierte al leer (macros `SHORT()`/
 - Si algo falla al arrancar, sale un mensaje en pantalla (rojo = error del motor); si la consola se cuelga, la pantalla de
   excepcion de libdragon muestra los registros. En ares los mensajes del motor salen por el registro ISViewer.
 - Los ajustes del menu no se guardan (no hay memoria de guardado todavia).
+- Orden de bytes (la N64 es big endian y el WAD little endian): se ha comprobado en el PC con una version "big endian" del motor y un
+  WAD con los bytes invertidos (`tools/cook_be.py`): en los niveles 1-3 y 6-21 dibuja exactamente los mismos fotogramas que la version
+  normal (los niveles 4, 5 y 25 no se repiten ni con el mismo programa). Asi se encontraron y arreglaron las texturas de pared, los
+  anchos/altos de imagenes, la imagen de fondo de la consola y las tablas de animacion de texturas.
 
 ## Archivos nuevos
 

@@ -294,7 +294,7 @@ static void R_DrawWallSplats ()
 
 
         frontsector = ds_p->curline->frontsector;
-        dc_texturemid = splat->top + (patch->height<<(FRACBITS-1)) - viewz;
+        dc_texturemid = splat->top + (SHORT(patch->height)<<(FRACBITS-1)) - viewz;
         if( splat->yoffset )
             dc_texturemid += *splat->yoffset;
 
@@ -348,7 +348,7 @@ static void R_DrawWallSplats ()
 //                         FIXED_TO_FLOAT(texturecolumn), patch->width,
 //                         dc_x,FIXED_TO_FLOAT(rw_offset2),FIXED_TO_FLOAT(splat->offset),angle,FIXED_TO_FLOAT(finetangent[angle]),FIXED_TO_FLOAT(rw_distance),FIXED_TO_FLOAT(FixedMul(finetangent[angle],rw_distance)));
             texturecolumn >>= FRACBITS;
-            if (texturecolumn < 0 || texturecolumn>=patch->width) 
+            if (texturecolumn < 0 || texturecolumn>=SHORT(patch->width)) 
                 continue;
 
             // draw the texture

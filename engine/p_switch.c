@@ -122,6 +122,7 @@ void P_InitSwitchList(void)
   int            episode = (gamemode == registered || gamemode==retail) ?
                             2 : gamemode == commercial ? 3 : 1;
   switchlist_t   *alphSwitchList;
+  int            ep;
 
   //SoM: 3/22/2000: No Switches lump? Use old table!
   if(W_CheckNumForName("SWITCHES") != -1)
@@ -134,9 +135,11 @@ void P_InitSwitchList(void)
     if (index+1 >= max_numswitches)
       switchlist = realloc(switchlist, sizeof *switchlist *
           (max_numswitches = max_numswitches ? max_numswitches*2 : 8));
-    if (SHORT(alphSwitchList[i].episode) <= episode) //jff 5/11/98 endianess
+    // solo el lump SWITCHES del WAD va en little endian; la tabla de dentro del programa ya esta en el orden de la maquina
+    ep = (alphSwitchList == oldalphSwitchList) ? alphSwitchList[i].episode : SHORT(alphSwitchList[i].episode);
+    if (ep <= episode) //jff 5/11/98 endianess
     {
-      if (!SHORT(alphSwitchList[i].episode))
+      if (!ep)
         break;
       switchlist[index++] = R_TextureNumForName(alphSwitchList[i].name1);
       switchlist[index++] = R_TextureNumForName(alphSwitchList[i].name2);

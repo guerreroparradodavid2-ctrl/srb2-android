@@ -255,7 +255,8 @@ void P_InitPicAnims (void)
                   animdefs[i].startname,
                   animdefs[i].endname);
 
-    lastanim->speed = LONG(animdefs[i].speed);
+    // solo el lump ANIMATED del WAD va en little endian; la tabla de dentro del programa (harddefs) ya esta en el orden de la maquina
+    lastanim->speed = (animdefs == harddefs) ? animdefs[i].speed : LONG(animdefs[i].speed);
     lastanim++;
   }
   lastanim->istexture = -1;

@@ -497,7 +497,7 @@ void D_Display (void)
         else
             y = viewwindowy+4;
         patch = W_CachePatchName ("M_PAUSE", PU_CACHE);
-        V_DrawScaledPatch(viewwindowx+(BASEVIDWIDTH - patch->width)/2,
+        V_DrawScaledPatch(viewwindowx+(BASEVIDWIDTH - SHORT(patch->width))/2,
                           y,0,patch);
     }
 

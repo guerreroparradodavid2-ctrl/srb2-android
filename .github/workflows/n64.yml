@@ -21,15 +21,31 @@ jobs:
           ls /opt/libdragon/bin | head
       - name: libdragon (SDK)
         run: |
-          git clone --depth 1 https://github.com/DragonMinded/libdragon.git
+          git clone --depth 1 -b preview https://github.com/DragonMinded/libdragon.git
           cd libdragon
-          sudo -E env "PATH=$PATH:/opt/libdragon/bin" ./build.sh
-      - name: Compilar el programa de la N64
+          sudo env N64_INST=/opt/libdragon "PATH=$PATH:/opt/libdragon/bin" ./build.sh --no-examples
+      - name: Compilar SRB2 para la N64
         run: |
           export PATH=$PATH:/opt/libdragon/bin
-          make -f Makefile.n64 -j2 all build/n64/tamano.txt
+          set +e
+          make -k -j2 -f Makefile.n64 all > build.log 2>&1
+          st=$?
+          if [ $st -ne 0 ]; then
+            echo "===== LINEAS CON ERRORES (de todos los ficheros: make -k sigue tras el primer fallo) ====="
+            grep -n -E "error|undefined reference|multiple definition|cannot find|No such file|overflow|relocation|Error [0-9]" build.log | cut -c1-300 | head -200
+            echo "===== TOOLCHAIN ====="
+            mips64-elf-gcc --version | head -1
+            echo "===== CABECERAS DE NEWLIB (muestra) ====="
+            ls /opt/libdragon/mips64-elf/include | head -120 | tr '\n' ' '
+            echo
+            echo "===== FINAL DEL REGISTRO ====="
+            tail -40 build.log | cut -c1-300
+            exit $st
+          fi
+          tail -6 build.log
           ls -l srb2.z64
-          cp build/n64/srb2.map build/n64/tamano.txt . 2>/dev/null || true
+          cp build/n64/srb2.map . 2>/dev/null || true
+          cp build/n64/tamano.txt . 2>/dev/null || true
           head -40 tamano.txt
       - uses: actions/upload-artifact@v4
         with:

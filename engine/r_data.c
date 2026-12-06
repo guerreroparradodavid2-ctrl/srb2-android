@@ -272,7 +272,7 @@ byte* R_GenerateTexture (int texnum)
         texturecolumnofs[texnum] = colofs;
                 blocktex = block;
         for (i=0; i<texture->width; i++)
-             colofs[i] += 3;
+             colofs[i] = LONG(colofs[i]) + 3;   // el WAD es little endian: en la N64 (big endian) hay que convertir ANTES de sumar
         goto done;
     }
 

@@ -4,6 +4,8 @@
 # Solo usa la CPU (VI, PI, SI): sin RSP ni RDP. Pensado para 4 MB de RAM, SIN Expansion Pak.
 BUILD_DIR  = build/n64
 SOURCE_DIR = no_se_usa
+# El juego NO usa el Expansion Pak: la ROM lo dice en su cabecera (solo lo lee libdragon "preview"; en la otra se ignora).
+N64_ROM_EXPANSIONPAK = unused
 include $(N64_INST)/include/n64.mk
 
 ENGINE_SRC := $(filter-out engine/qmus2mid_sdl.c engine/r_draw16.c engine/r_draw8.c engine/i_tcp.c,$(wildcard engine/*.c))
@@ -17,12 +19,21 @@ OBJS       := $(patsubst %.c,$(BUILD_DIR)/%.o,$(ENGINE_SRC) $(PLAT_SRC))
 #   con 8 jugadores la IA elige a quien mirar de otra forma; los mapas 4 y 5 no son repetibles ni con los valores normales).
 KNOBS = -DMAXPLAYERS=8 -DMAXFFLOORS=16 -DMAXVISSPRITES=384 -DMAXACKPACKETS=4 -DMAXVIDWIDTH=336 -DMAXVIDHEIGHT=208
 
-COMUN = -march=vr4300 -mtune=vr4300 -mabi=o64 -I$(N64_INCLUDEDIR) -DN64 -DPORT_N64 -DPORT_NO_THREADS \
-        -ffunction-sections -fdata-sections -MMD -Iplatform -Iengine -w
+# N64_C_AND_CXX_FLAGS (de n64.mk) = procesador (vr4300, o64) + rutas de libdragon. Se usa tal cual porque la version
+# "preview" de libdragon le anade cosas necesarias (-include ktls.h, para errno/hilos, y rutas de cabeceras de newlib).
+COMUN = $(N64_C_AND_CXX_FLAGS) -DN64 -DPORT_N64 -DPORT_NO_THREADS \
+        -ffunction-sections -fdata-sections -MMD -Iplatform -Iengine -w -fdiagnostics-color=never
 
 # El motor es codigo C de 1999: dialecto gnu89, "char" con signo, sin optimizaciones por alias, "common" permitido.
 # -Os en general (la cache de instrucciones de la N64 es de 8 KB y la RAM de 4 MB) y -O2 en los bucles calientes.
-ENGINE_CFLAGS = $(COMUN) -std=gnu89 -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -DLINUX -DNORMALUNIX $(KNOBS)
+# Contra lo que trae libdragon "preview" por defecto (N64_C_AND_CXX_FLAGS): -ffast-math (el motor usa casi todo
+# enteros), -ftrivial-auto-var-init=pattern (rellena las variables locales: lento), -falign-functions=32 (unos 40 KB de
+# huecos entre las ~3000 funciones) y -g (no hace falta). Las opciones de despues ganan a las de antes.
+ENGINE_CFLAGS = $(COMUN) -std=gnu89 -fno-strict-aliasing -fwrapv -fcommon -fsigned-char -DLINUX -DNORMALUNIX $(KNOBS) \
+                -fno-fast-math -ftrivial-auto-var-init=uninitialized -falign-functions=4 -g0
+# GCC 14 y 15 convierten en ERROR (ya no aviso) los punteros de tipo incompatible, los enteros usados como punteros y las
+# funciones sin declarar, que el codigo de 1999 tiene a docenas. Con esto vuelven a ser avisos (y -w los calla).
+ENGINE_CFLAGS += -fpermissive -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -Wno-implicit-int
 HOT = r_draw r_segs r_plane r_things r_bsp r_main r_data r_splats m_fixed v_video tables p_maputl p_map p_sight p_mobj p_tick p_user
 
 $(BUILD_DIR)/engine/%.o: engine/%.c
@@ -42,15 +53,16 @@ $(BUILD_DIR)/platform/n64_%.o: platform/n64_%.c
 	@echo "    [CC] $<"
 	$(N64_CC) -c $(COMUN) -std=gnu17 -O2 -o $@ $<
 
-all: srb2.z64
+all: srb2.z64 $(BUILD_DIR)/tamano.txt
 
 $(BUILD_DIR)/srb2.elf: $(OBJS)
 srb2.z64: N64_ROM_TITLE = "SRB2 N64"
 
-# lista de lo que mas ocupa (para ajustar la memoria): se sube junto al programa
-$(BUILD_DIR)/tamano.txt: $(BUILD_DIR)/srb2.elf
-	$(N64_SIZE) -A $< > $@
-	$(N64_NM) -S --size-sort -t d $< | tail -60 >> $@
+# lista de lo que mas ocupa (para ajustar la memoria): se sube junto al programa.
+# Depende de srb2.z64 (y no del .elf) para que el .elf se enlace siempre con las opciones de enlazado de libdragon.
+$(BUILD_DIR)/tamano.txt: srb2.z64
+	$(N64_SIZE) -A $(BUILD_DIR)/srb2.elf > $@
+	$(N64_NM) -S --size-sort -t d $(BUILD_DIR)/srb2.elf | tail -60 >> $@
 
 clean:
 	rm -rf $(BUILD_DIR) *.z64

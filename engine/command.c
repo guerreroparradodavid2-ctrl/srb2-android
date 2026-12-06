@@ -781,7 +781,7 @@ void CV_SendModifiedNetVars(void)
         if (((cvar->flags & CV_NETVAR)!=0) && ((cvar->flags & CV_MODIFIED)!=0))
         {
 //            CONS_Printf("send %s because differant (%s)\n",cvar->name,cvar->string);
-            *((unsigned short *)buf) = cvar->netid;
+            { unsigned short id_ = cvar->netid; memcpy (buf, &id_, 2); }   // sin acceso de 16 bits desalineado (MIPS)
             strcpy (&buf[2], cvar->string);
             SendNetXCmd (XD_NETVAR, &buf, 2+strlen(&buf[2])+1);
         }
@@ -973,7 +973,7 @@ void Got_NetVar(char **p,int playernum)
     consvar_t  *cvar;
     char *svalue;
 
-    cvar = CV_FindNetVar (*((unsigned short *)(*p)));
+    { unsigned short id_; memcpy (&id_, *p, 2); cvar = CV_FindNetVar (id_); }   // *p puede estar en direccion impar
     *p+=2;
     svalue = *p;
     *p+=strlen(svalue)+1;
@@ -1013,7 +1013,7 @@ void CV_Set (consvar_t *var, char *value)
 			CONS_Printf("\n"); // Tails 05-19-2001
             return;
         }
-        *((unsigned short *)buf) = var->netid;
+        { unsigned short id_ = var->netid; memcpy (buf, &id_, 2); }
         strcpy (&buf[2], value);
         SendNetXCmd (XD_NETVAR, &buf, 2+strlen(&buf[2])+1);
     }

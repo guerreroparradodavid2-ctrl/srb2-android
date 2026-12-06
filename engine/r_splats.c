@@ -200,9 +200,9 @@ void R_AddWallSplat (line_t*    wallline,
     
     // offset needed by draw code for texture mapping
     linelength = P_SegLength((seg_t*)wallline);
-    splat->offset = FixedMul(wallfrac, linelength) - (patch->width<<(FRACBITS-1));
+    splat->offset = FixedMul(wallfrac, linelength) - (SHORT(patch->width)<<(FRACBITS-1));
     //CONS_Printf("offset splat %d\n",splat->offset);
-    fracsplat = FixedDiv( ((patch->width<<FRACBITS)>>1) , linelength );
+    fracsplat = FixedDiv( ((SHORT(patch->width)<<FRACBITS)>>1) , linelength );
     
     wallfrac -= fracsplat;
     if( wallfrac>linelength )

@@ -272,8 +272,8 @@ void M_DrawGenericMenu(void)
 //        int xtitle = 94;
 //        int ytitle = 2;
 //#else
-        int xtitle = (BASEVIDWIDTH-p->width)/2;
-        int ytitle = (y-p->height)/2;
+        int xtitle = (BASEVIDWIDTH-SHORT(p->width))/2;
+        int ytitle = (y-SHORT(p->height))/2;
 //#endif
 
         if(xtitle<0) xtitle=0;
@@ -1617,7 +1617,7 @@ void M_DrawVideoMode(void)
     patch_t* p;
 
     p = (patch_t*) W_CachePatchName("M_VIDEO",PU_CACHE);
-    V_DrawScaledPatch ((BASEVIDWIDTH-p->width)/2,2,0,p);
+    V_DrawScaledPatch ((BASEVIDWIDTH-SHORT(p->width))/2,2,0,p);
 
 #ifdef LINUX
     VID_PrepareModeList(); // FIXME: hack

@@ -1006,7 +1006,7 @@ void HU_drawDeathmatchRankings (void)
 
     // draw the ranking title panel
     p = W_CachePatchName("RESULT",PU_CACHE);
-    V_DrawScaledPatch ((BASEVIDWIDTH-p->width)/2,5,0,p);
+    V_DrawScaledPatch ((BASEVIDWIDTH-SHORT(p->width))/2,5,0,p);
     // count frags for each present player
 if(cv_gametype.value == 4) // CTF Mode behaves differently Tails 07-31-2001
 {

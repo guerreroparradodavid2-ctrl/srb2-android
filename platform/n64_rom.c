@@ -187,13 +187,16 @@ char *n64rom_getcwd(char *buf, size_t n)
 /* ---- lo que el motor llama y libdragon/newlib no traen (no hay carpetas ni permisos de ficheros) ----
  * Se definen con etiqueta de ensamblador (sin prototipo de C) para no chocar con las cabeceras de newlib.
  * Solo los usa el codigo de transferencia de ficheros por red (d_netfil.c) y el volcado de pantalla (m_misc.c),
- * que en la N64 no hacen nada. */
-int   n64_chdir(const char *path)                 __asm__("chdir");
-void *n64_opendir(const char *path)               __asm__("opendir");
-void *n64_readdir(void *dir)                      __asm__("readdir");
-int   n64_closedir(void *dir)                     __asm__("closedir");
-int   n64_utime(const char *path, const void *t)  __asm__("utime");
-int   n64_access(const char *path, int mode)      __asm__("access");
+ * que en la N64 no hacen nada.
+ * Son "weak": la version "preview" de libdragon ya trae su propio utime(); si existe, manda la suya y no hay
+ * error de "multiple definition" al enlazar. */
+#define DEBIL __attribute__((weak))
+int   n64_chdir(const char *path)                 __asm__("chdir") DEBIL;
+void *n64_opendir(const char *path)               __asm__("opendir") DEBIL;
+void *n64_readdir(void *dir)                      __asm__("readdir") DEBIL;
+int   n64_closedir(void *dir)                     __asm__("closedir") DEBIL;
+int   n64_utime(const char *path, const void *t)  __asm__("utime") DEBIL;
+int   n64_access(const char *path, int mode)      __asm__("access") DEBIL;
 
 int   n64_chdir(const char *path)                { (void)path; errno = ENOENT; return -1; }
 void *n64_opendir(const char *path)              { (void)path; errno = ENOENT; return NULL; }

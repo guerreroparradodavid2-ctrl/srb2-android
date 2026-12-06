@@ -86,8 +86,8 @@ void R_SetupSkyDraw (void)
     for (height=0,i=0;i<count;i++,patches++)
     {
         W_ReadLumpHeader (patches->patch, &wpatch, sizeof(patch_t));
-        if (wpatch.height>height)
-            height = wpatch.height;
+        if (SHORT(wpatch.height)>height)
+            height = SHORT(wpatch.height);
     }
 
     // DIRTY : should set the routine depending on colormode in screen.c

@@ -92,7 +92,7 @@ extern fixed_t waterheight;
 
 // Should be set to patch width
 //  for tall numbers later on
-#define ST_TALLNUMWIDTH         (tallnum[0]->width)
+#define ST_TALLNUMWIDTH         (SHORT(tallnum[0]->width))
 
 // Number of status faces.
 #define ST_NUMPAINFACES         5
@@ -1683,7 +1683,7 @@ void ST_overlayDrawer (int playernum)
 			// start GAME OVER pic Tails 03-11-2000
 				if(plyr->lives <= 0)
 				{
-					V_DrawScaledPatch (SCX(32),SCY(100)-(sboover->height*vid.dupy), FG | V_NOSCALESTART,sboover); // Tails 03-11-2000
+					V_DrawScaledPatch (SCX(32),SCY(100)-(SHORT(sboover->height)*vid.dupy), FG | V_NOSCALESTART,sboover); // Tails 03-11-2000
 				}
 			// end GAME OVER pic Tails 03-11-2000
 
@@ -1692,23 +1692,23 @@ void ST_overlayDrawer (int playernum)
 				{
 					if (plyr->skin == 0)
 					{
-								   V_DrawScaledPatch (SCX(52),SCY(192)-(sboslife->height*vid.dupy), FG | V_NOSCALESTART,stsonic); // Tails 03-11-2000
-								   V_DrawScaledPatch (SCX(16),SCY(192)-(sboslife->height*vid.dupy), FG | V_NOSCALESTART,sboslife); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(52),SCY(192)-(SHORT(sboslife->height)*vid.dupy), FG | V_NOSCALESTART,stsonic); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(16),SCY(192)-(SHORT(sboslife->height)*vid.dupy), FG | V_NOSCALESTART,sboslife); // Tails 03-11-2000
 					}
 					else if (plyr->skin == 1)
 					{
-								   V_DrawScaledPatch (SCX(52),SCY(192)-(sbotlife->height*vid.dupy), FG | V_NOSCALESTART,sttails); // Tails 03-11-2000
-								   V_DrawScaledPatch (SCX(16),SCY(192)-(sbotlife->height*vid.dupy), FG | V_NOSCALESTART,sbotlife); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(52),SCY(192)-(SHORT(sbotlife->height)*vid.dupy), FG | V_NOSCALESTART,sttails); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(16),SCY(192)-(SHORT(sbotlife->height)*vid.dupy), FG | V_NOSCALESTART,sbotlife); // Tails 03-11-2000
 					}
 					else if (plyr->skin == 2)
 					{
-								   V_DrawScaledPatch (SCX(52),SCY(192)-(sboulife->height*vid.dupy), FG | V_NOSCALESTART,stknux); // Tails 03-11-2000
-								   V_DrawScaledPatch (SCX(16),SCY(192)-(sboulife->height*vid.dupy), FG | V_NOSCALESTART,sboulife); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(52),SCY(192)-(SHORT(sboulife->height)*vid.dupy), FG | V_NOSCALESTART,stknux); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(16),SCY(192)-(SHORT(sboulife->height)*vid.dupy), FG | V_NOSCALESTART,sboulife); // Tails 03-11-2000
 					}
 					else
 					{
-								   V_DrawScaledPatch (SCX(52),SCY(192)-(sboulife->height*vid.dupy), FG | V_NOSCALESTART,stuser); // Tails 03-11-2000
-								   V_DrawScaledPatch (SCX(16),SCY(192)-(sboulife->height*vid.dupy), FG | V_NOSCALESTART,sboulife); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(52),SCY(192)-(SHORT(sboulife->height)*vid.dupy), FG | V_NOSCALESTART,stuser); // Tails 03-11-2000
+								   V_DrawScaledPatch (SCX(16),SCY(192)-(SHORT(sboulife->height)*vid.dupy), FG | V_NOSCALESTART,sboulife); // Tails 03-11-2000
 					}
 
 					// draw the number of lives

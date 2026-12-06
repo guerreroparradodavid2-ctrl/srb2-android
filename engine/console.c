@@ -1075,18 +1075,18 @@ static void CON_DrawBackpic (pic_t *pic, int startx, int destwidth)
     for (y=0 ; y<con_curlines ; y++, dest += vid.width)
     {
         // scale the picture to the resolution
-        v = pic->height - ((con_curlines - y)*(BASEVIDHEIGHT-1)/vid.height) - 1;
+        v = SHORT(pic->height) - ((con_curlines - y)*(BASEVIDHEIGHT-1)/vid.height) - 1;
 
-        src = pic->data + v*pic->width;
+        src = pic->data + v*SHORT(pic->width);
 
         // in case of the console backpic, simplify
-        if (pic->width==destwidth)
+        if (SHORT(pic->width)==destwidth)
             memcpy (dest+startx, src, destwidth);
         else
         {
             // scale pic to screen width
             frac = 0;
-            fracstep = (pic->width<<16)/destwidth;
+            fracstep = (SHORT(pic->width)<<16)/destwidth;
             for (x=startx ; x<startx+destwidth ; x+=4)
             {
                 dest[x] = src[frac>>16];
@@ -1188,7 +1188,7 @@ void CON_Drawer (void)
         CON_RecalcSize ();
 
     //Fab: bighack: patch 'I' letter leftoffset so it centers
-    hu_font['I'-HU_FONTSTART]->leftoffset = -2;
+    hu_font['I'-HU_FONTSTART]->leftoffset = SHORT(-2);
 
 #ifdef HWRENDER // not win32 only 19990829 by Kin
     if ( rendermode != render_soft )

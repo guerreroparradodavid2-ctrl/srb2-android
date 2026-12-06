@@ -56,8 +56,12 @@
 #include <direct.h>
 #else
 #include <sys/types.h>
+#ifdef PORT_N64
+#include "../platform/n64_dir.h"   // N64: la newlib no trae <dirent.h> (da error): solo los tipos que hacen falta
+#else
 #include <dirent.h>
 #include <utime.h>
+#endif
 #endif
 
 #ifndef __WIN32__
@@ -122,6 +126,9 @@ static int timezone = 0;
 
 void D_NetFileInit(void)
 {
+#ifdef PORT_N64
+    timezoneoffset = 0;   // la N64 no tiene zona horaria: ni tzset() ni la variable "timezone" (que newlib llama _timezone)
+#else
     // BP: set correct localtime so time comparison work !
     tzset();
 
@@ -130,6 +137,7 @@ void D_NetFileInit(void)
 
     // no more convert timestamps
     timezone=0;
+#endif
 }
 
 // fill the serverinfo packet with wad file loaded

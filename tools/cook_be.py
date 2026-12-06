@@ -6,7 +6,7 @@ Solo sirve para PROBAR el orden de bytes del motor sin tener una N64: se compila
 Si el motor pinta exactamente los mismos fotogramas que con el WAD normal, todo lo que lee del WAD lo hace bien.
 
 Se invierten los campos de varios bytes de: cabecera y directorio del WAD, lumps de mapa (THINGS, LINEDEFS, SIDEDEFS,
-VERTEXES, SEGS, SSECTORS, NODES, SECTORS, BLOCKMAP), TEXTURE1/TEXTURE2, PNAMES y todas las imagenes (patch_t).
+VERTEXES, SEGS, SSECTORS, NODES, SECTORS, BLOCKMAP), TEXTURE1/TEXTURE2, PNAMES, las imagenes de la consola (pic_t) y todas las imagenes (patch_t).
 El resto (sonidos, musica, paletas, flats, texto) no lleva campos de varios bytes que lea el motor con SHORT()/LONG().
 
 uso: cook_be.py Srb2.srb Srb2_be.srb
@@ -81,6 +81,9 @@ def cook(name, d):
         swap_shorts(d, 0, n // 2)
     elif name == 'PNAMES':
         swap_ints(d, 0, 1)
+    elif name in ('CONSBACK', 'CBLEFT', 'CBRIGHT'):      # pic_t: width (short), reserved0, mode, height (short), datos
+        swap_shorts(d, 0, 1)
+        swap_shorts(d, 4, 1)
     elif name in ('TEXTURE1', 'TEXTURE2'):
         num = struct.unpack_from('<i', d, 0)[0]
         offs = list(struct.unpack_from('<%di' % num, d, 4))
@@ -117,7 +120,7 @@ def main():
             out[pos:pos + size] = data
             if changed:
                 kind = name if name in ('THINGS', 'LINEDEFS', 'SIDEDEFS', 'VERTEXES', 'SEGS', 'SSECTORS', 'NODES',
-                                         'SECTORS', 'BLOCKMAP', 'PNAMES', 'TEXTURE1', 'TEXTURE2') else 'patch'
+                                         'SECTORS', 'BLOCKMAP', 'PNAMES', 'TEXTURE1', 'TEXTURE2', 'CONSBACK', 'CBLEFT', 'CBRIGHT') else 'patch'
                 stats[kind] = stats.get(kind, 0) + 1
         # entrada del directorio: filepos y size en big endian
         out[infoofs + 16 * i:infoofs + 16 * i + 4] = struct.pack('>i', pos)

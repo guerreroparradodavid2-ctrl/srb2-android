@@ -159,4 +159,37 @@ edit('d_main.c', '#include "time.h" // Tails 11-15-2001\n', '#include "time.h" /
 edit('d_main.c', '\tif( (t1 = time( (time_t *) 0 )) != (time_t) -1 )\n', '#ifdef PORT_N64\n\tt1 = (time_t) -1;   // la N64 no tiene reloj: sin modos de Ano Nuevo ni Navidad\n#else\n\tt1 = time( (time_t *) 0 );\n#endif\n\tif( t1 != (time_t) -1 )\n')
 # --- N64: tablas del render del tamano real de la pantalla (-DMAXVIDWIDTH=320 -DMAXVIDHEIGHT=200 ahorra ~150 KB) ---
 edit('screen.h', '#define MAXVIDWIDTH     640  //dont set this too high because actually\n#define MAXVIDHEIGHT    400  // lots of tables are allocated with the MAX\n', '#ifndef MAXVIDWIDTH\n#define MAXVIDWIDTH     640  //dont set this too high because actually\n#endif\n#ifndef MAXVIDHEIGHT\n#define MAXVIDHEIGHT    400  // lots of tables are allocated with the MAX\n#endif\n')
+# --- N64 (big endian): todo lo que el motor leia de una imagen del WAD (little endian) sin SHORT()/LONG() ---
+edit('r_data.c', '        for (i=0; i<texture->width; i++)\n             colofs[i] += 3;\n', '        for (i=0; i<texture->width; i++)\n             colofs[i] = LONG(colofs[i]) + 3;   // el WAD es little endian: en la N64 (big endian) hay que convertir ANTES de sumar\n')
+edit('r_segs.c', '(patch->height<<(FRACBITS-1))', '(SHORT(patch->height)<<(FRACBITS-1))')
+edit('r_segs.c', 'texturecolumn>=patch->width)', 'texturecolumn>=SHORT(patch->width))')
+edit('r_splats.c', '(patch->width<<(FRACBITS-1))', '(SHORT(patch->width)<<(FRACBITS-1))')
+edit('r_splats.c', '((patch->width<<FRACBITS)>>1)', '((SHORT(patch->width)<<FRACBITS)>>1)')
+edit('d_main.c', 'viewwindowx+(BASEVIDWIDTH - patch->width)/2,', 'viewwindowx+(BASEVIDWIDTH - SHORT(patch->width))/2,')
+edit('hu_stuff.c', 'V_DrawScaledPatch ((BASEVIDWIDTH-p->width)/2,5,0,p);', 'V_DrawScaledPatch ((BASEVIDWIDTH-SHORT(p->width))/2,5,0,p);')
+edit('m_menu.c', '        int xtitle = (BASEVIDWIDTH-p->width)/2;\n        int ytitle = (y-p->height)/2;\n', '        int xtitle = (BASEVIDWIDTH-SHORT(p->width))/2;\n        int ytitle = (y-SHORT(p->height))/2;\n')
+edit('m_menu.c', '    V_DrawScaledPatch ((BASEVIDWIDTH-p->width)/2,2,0,p);\n', '    V_DrawScaledPatch ((BASEVIDWIDTH-SHORT(p->width))/2,2,0,p);\n')
+edit('r_sky.c', '        if (wpatch.height>height)\n            height = wpatch.height;\n', '        if (SHORT(wpatch.height)>height)\n            height = SHORT(wpatch.height);\n')
+edit('st_stuff.c', '#define ST_TALLNUMWIDTH         (tallnum[0]->width)', '#define ST_TALLNUMWIDTH         (SHORT(tallnum[0]->width))')
+edit('console.c', 'v = pic->height - ', 'v = SHORT(pic->height) - ')
+edit('console.c', 'src = pic->data + v*pic->width;', 'src = pic->data + v*SHORT(pic->width);')
+edit('console.c', 'if (pic->width==destwidth)', 'if (SHORT(pic->width)==destwidth)')
+edit('console.c', 'fracstep = (pic->width<<16)/destwidth;', 'fracstep = (SHORT(pic->width)<<16)/destwidth;')
+edit('console.c', "hu_font['I'-HU_FONTSTART]->leftoffset = -2;", "hu_font['I'-HU_FONTSTART]->leftoffset = SHORT(-2);")
+# --- N64: la newlib de libdragon no trae <dirent.h> (error de compilacion): solo los tipos que d_netfil.c necesita ---
+edit('d_netfil.c', '#include <sys/types.h>\n#include <dirent.h>\n#include <utime.h>\n#endif\n', '#include <sys/types.h>\n#ifdef PORT_N64\n#include "../platform/n64_dir.h"   // N64: la newlib no trae <dirent.h> (da error): solo los tipos que hacen falta\n#else\n#include <dirent.h>\n#include <utime.h>\n#endif\n#endif\n')
+# --- N64: sin zona horaria (la variable timezone de newlib es una macro _timezone y chocaba con la local de d_netfil.c) ---
+edit('d_netfil.c', '    // BP: set correct localtime so time comparison work !\n    tzset();\n\n    // manualy convert timestamps\n    timezoneoffset = timezone;\n\n    // no more convert timestamps\n    timezone=0;\n}\n', '#ifdef PORT_N64\n    timezoneoffset = 0;   // la N64 no tiene zona horaria: ni tzset() ni la variable "timezone" (que newlib llama _timezone)\n#else\n    // BP: set correct localtime so time comparison work !\n    tzset();\n\n    // manualy convert timestamps\n    timezoneoffset = timezone;\n\n    // no more convert timestamps\n    timezone=0;\n#endif\n}\n')
+# --- N64 (big endian): alturas de los iconos de vidas sin SHORT(), y accesos de 16 bits que podian quedar en direccion impar ---
+edit('st_stuff.c', '(sboover->height*vid.dupy)', '(SHORT(sboover->height)*vid.dupy)', 1)
+edit('st_stuff.c', '(sboslife->height*vid.dupy)', '(SHORT(sboslife->height)*vid.dupy)', 0)
+edit('st_stuff.c', '(sbotlife->height*vid.dupy)', '(SHORT(sbotlife->height)*vid.dupy)', 0)
+edit('st_stuff.c', '(sboulife->height*vid.dupy)', '(SHORT(sboulife->height)*vid.dupy)', 0)
+edit('command.c', '            *((unsigned short *)buf) = cvar->netid;\n', '            { unsigned short id_ = cvar->netid; memcpy (buf, &id_, 2); }   // sin acceso de 16 bits desalineado (MIPS)\n', 1)
+edit('command.c', '    cvar = CV_FindNetVar (*((unsigned short *)(*p)));\n', '    { unsigned short id_; memcpy (&id_, *p, 2); cvar = CV_FindNetVar (id_); }   // *p puede estar en direccion impar\n', 1)
+edit('command.c', '        *((unsigned short *)buf) = var->netid;\n', '        { unsigned short id_ = var->netid; memcpy (buf, &id_, 2); }\n', 1)
+# --- N64 (big endian): tablas de dentro del programa (animaciones, interruptores) que se trataban como si vinieran del WAD ---
+edit('p_spec.c', '    lastanim->speed = LONG(animdefs[i].speed);\n', '    // solo el lump ANIMATED del WAD va en little endian; la tabla de dentro del programa (harddefs) ya esta en el orden de la maquina\n    lastanim->speed = (animdefs == harddefs) ? animdefs[i].speed : LONG(animdefs[i].speed);\n')
+edit('p_switch.c', '  switchlist_t   *alphSwitchList;\n', '  switchlist_t   *alphSwitchList;\n  int            ep;\n')
+edit('p_switch.c', '    if (SHORT(alphSwitchList[i].episode) <= episode) //jff 5/11/98 endianess\n    {\n      if (!SHORT(alphSwitchList[i].episode))\n        break;\n', '    // solo el lump SWITCHES del WAD va en little endian; la tabla de dentro del programa ya esta en el orden de la maquina\n    ep = (alphSwitchList == oldalphSwitchList) ? alphSwitchList[i].episode : SHORT(alphSwitchList[i].episode);\n    if (ep <= episode) //jff 5/11/98 endianess\n    {\n      if (!ep)\n        break;\n')
 print('parches aplicados')
