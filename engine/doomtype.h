@@ -102,7 +102,7 @@ typedef unsigned short USHORT;
 
 
 // Predefined with some OS.
-#ifndef __WIN32__
+#if !defined(__WIN32__) && !defined(PORT_N64) && !defined(__mips__)
 #include <values.h>
 #endif
 
