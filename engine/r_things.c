@@ -115,7 +115,7 @@
 
 #include "i_video.h"            //rendermode
 
-#ifdef LINUX
+#if defined(LINUX) && !defined(PORT_N64)
 int strupr(char *n); // from dosstr.c
 int strlwr(char *n); // from dosstr.c
 #endif

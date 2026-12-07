@@ -396,7 +396,7 @@ static patch_t*			act3; // Tails 11-21-2000
 //static patch_t*         result; // Tails 05-06-2001
 
 // Time sucks.
-static patch_t*         time;
+static patch_t*         wi_timepatch;
 //static patch_t*         par;
 static patch_t*         sucks;
 
@@ -2573,7 +2573,7 @@ else
     V_DrawScaledPatch(16, 10, FB, fscore);
     WI_drawPercent(128, 10, cnt_fscore[me]); // Score Tails 03-10-2000
 
-    V_DrawScaledPatch(SP_TIMEX, SP_TIMEY, FB, time);
+    V_DrawScaledPatch(SP_TIMEX, SP_TIMEY, FB, wi_timepatch);
 
 // Draw the time Tails 11-21-2000
           if(players[me].seconds < 10)
@@ -2992,7 +2992,7 @@ void WI_drawStats(void)
     V_DrawScaledPatch(16, 10, FB, fscore);
     WI_drawPercent(128, 10, cnt_fscore[0]); // Score Tails 03-10-2000
 
-    V_DrawScaledPatch(SP_TIMEX, SP_TIMEY, FB, time);
+    V_DrawScaledPatch(SP_TIMEX, SP_TIMEY, FB, wi_timepatch);
 
 // Draw the time Tails 11-21-2000
 	if(cv_timetic.value) // new TimeTic option Tails 04-02-2001
@@ -3307,7 +3307,7 @@ void WI_loadData(void)
     colon = W_CachePatchName("WICOLON", PU_STATIC);
 
     // "time"
-    time = W_CachePatchName("SBOARMOR", PU_STATIC); // Tails
+    wi_timepatch = W_CachePatchName("SBOARMOR", PU_STATIC); // Tails
 
     // "sucks"
     sucks = W_CachePatchName("WISUCKS", PU_STATIC);
@@ -3412,7 +3412,7 @@ void WI_unloadData(void)
     Z_ChangeTag(sp_secret, PU_CACHE);
     Z_ChangeTag(items, PU_CACHE);
     Z_ChangeTag(frags, PU_CACHE);
-    Z_ChangeTag(time, PU_CACHE);
+    Z_ChangeTag(wi_timepatch, PU_CACHE);
     Z_ChangeTag(sucks, PU_CACHE);
 
 	// Extra ChangeTags Tails 08-11-2001

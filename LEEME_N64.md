@@ -7,7 +7,7 @@ El mismo motor (Doom Legacy 1.30 + SRB2) que ya funciona en el PC y en la APK, c
 ## Como se obtiene la ROM (todo desde Termux)
 
 ```
-cd ~/srb2 && unzip -oq "$(ls -t ~/storage/downloads/srb2_parche5*.zip | head -1)" && bash tools/subir_n64.sh "N64 parche 5"
+cd ~/srb2 && unzip -oq "$(ls -t ~/storage/downloads/srb2_parche6*.zip | head -1)" && bash tools/subir_n64.sh "N64 parche 6"
 ```
 
 1. `subir_n64.sh` sube el codigo a GitHub y espera a que `.github/workflows/n64.yml` compile el programa (8-12 min).
