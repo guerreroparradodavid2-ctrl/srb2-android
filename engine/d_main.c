@@ -1207,7 +1207,7 @@ void D_CheckWadVersion()
                 "\n"
                 "Use -nocheckwadversion to remove this check,\n"
                 "but this can cause Legacy to hang\n",wadfiles[0]->filename);
-    W_ReadLumpHeader (lump,&wadversion,1);
+    { byte wv = 0; W_ReadLumpHeader (lump,&wv,1); wadversion = wv; }   /* en big endian leer 1 byte dentro de un int lo dejaba en el byte alto */
     if( wadversion<109 )
         I_Error("Your %s file is version %d.%d\n"
                 "Doom Legacy need version 1.9\n"
@@ -1347,7 +1347,7 @@ void D_DoomMain (void)
             userhome = M_GetNextParm();
         else
             userhome = getenv("HOME");
-#ifdef LINUX
+#if defined(LINUX) && !defined(PORT_N64)
         if (!userhome)
             I_Error("Please set $HOME to your home directory\n");
 #endif  

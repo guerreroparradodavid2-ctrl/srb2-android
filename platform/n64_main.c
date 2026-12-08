@@ -19,7 +19,7 @@
 /* ---- memoria ------------------------------------------------------------ */
 #define RAM_4MB          (4u * 1024u * 1024u)
 #define STACK_RESERVE    (64u * 1024u)          /* igual que STACK_SIZE de libdragon */
-#define ZONE_RESERVE_KB  520                    /* pantalla del motor (260) + lumpinfo + stdio + holgura */
+#define ZONE_RESERVE_KB  768                    /* montón libre fuera de la zona: pantalla del motor (260), drawsegs, visplanes (5 KB c/u), lumpinfo... Probado: con 520 se quedaba sin memoria al cargar el nivel */
 #define ZONE_MIN_KB      1024
 #define ZONE_MAX_KB      3072
 
@@ -218,7 +218,7 @@ static int pick_zone_kb(void)
 
 int main(void)
 {
-    static char *argv[] = { "srb2", NULL };
+    static char *argv[] = { "srb2", "-nosound", "-nomusic", NULL };   /* sin sonido de momento: con sonido no caben los 4 MB */
 
     debug_init_isviewer();
     display_init((resolution_t){ 320, 200, false }, DEPTH_16_BPP, 2, GAMMA_NONE, FILTERS_DISABLED);
@@ -234,7 +234,7 @@ int main(void)
                    "(usa tools/montar_rom_n64.sh).");
 
     port_set_zone_kb(pick_zone_kb());
-    port_run(1, argv);
+    port_run(3, argv);
     port_fatal("El motor ha terminado de forma inesperada.");
     return 0;
 }
